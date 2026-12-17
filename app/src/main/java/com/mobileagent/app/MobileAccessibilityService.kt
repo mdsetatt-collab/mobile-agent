@@ -80,10 +80,10 @@ class MobileAccessibilityService : AccessibilityService() {
 
     fun findAndTap(text: String): Boolean {
         val root = rootInActiveWindow ?: return false
-        val target = findNode(root) { node ->
+        val target = findNode(root, predicate = { node ->
             val label = (node.text?.toString() ?: node.contentDescription?.toString()).orEmpty()
             label.contains(text, ignoreCase = true)
-        }
+        })
         val clicked = target?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
         target?.recycle()
         root.recycle()
@@ -92,14 +92,14 @@ class MobileAccessibilityService : AccessibilityService() {
 
     fun findAndType(text: String, targetText: String): Boolean {
         val root = rootInActiveWindow ?: return false
-        val target = findNode(root) { node ->
+        val target = findNode(root, predicate = { node ->
             node.isEditable && (
                 node.text?.contains(targetText, ignoreCase = true) == true ||
                     node.contentDescription?.contains(targetText, ignoreCase = true) == true ||
                     node.viewIdResourceName?.contains(targetText, ignoreCase = true) == true ||
                     targetText.isBlank()
             )
-        }
+        })
         val focused = target?.performAction(AccessibilityNodeInfo.ACTION_FOCUS) == true
         val args = Bundle().apply {
             putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
@@ -115,7 +115,7 @@ class MobileAccessibilityService : AccessibilityService() {
 
     fun scrollForward(): Boolean {
         val root = rootInActiveWindow ?: return false
-        val target = findNode(root) { it.isScrollable }
+        val target = findNode(root, predicate = { it.isScrollable })
         val result = target?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) == true
         target?.recycle()
         root.recycle()
